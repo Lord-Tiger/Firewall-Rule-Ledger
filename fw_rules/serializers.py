@@ -6,4 +6,4 @@ class FirewallRequestSerializer(serializers.ModelSerializer):
         model = FirewallRequest
         fields = ['id', 'title', 'requester', 'source_ip', 'destination_ip',
                   'port', 'protocol', 'justification', 'rule_purpose', 'status', 'created_at']
-        read_only_fields = ['status', 'created_at']     #This line should prevent users from setting their own status or dates. This is one of the mitigations I mentioned.
+        read_only_fields = ['requester', 'status', 'created_at']     #This line should prevent users from setting their own status or dates. This is one of the mitigations I mentioned.

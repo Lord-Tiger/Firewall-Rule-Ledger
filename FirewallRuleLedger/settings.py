@@ -139,6 +139,6 @@ REST_FRAMEWORK = {
     ],
 }
 
-LOGIN_URL = '/auth/login/'
-LOGIN_REDIRECT_URL = '/api/requests/'
-LOGOUT_REDIRECT_URL = '/auth/login/'
+LOGIN_URL = '/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
