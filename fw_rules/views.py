@@ -3,8 +3,14 @@ from rest_framework import viewsets
 from .models import FirewallRequest
 from .serializers import FirewallRequestSerializer
 from rest_framework.permissions import IsAuthenticated
-from .permissions import NotAuditor, is_auditor
+from .permissions import NotAuditor, is_auditor, IsAdmin
 from django.contrib.auth.views import LoginView
+from rest_framework.response import Response
+from django.contrib import messages
+from django.contrib.auth.mixins import UserPassesTestMixin
+from django.http import Http404
+from django.shortcuts import redirect
+from django.views.generic import TemplateView
 
 # Create your views here.
 class HomeView(LoginView):      #This is for the home page I created
@@ -22,7 +28,21 @@ class HomeView(LoginView):      #This is for the home page I created
             context['role'] = 'Requester'
         return context
 
-class FirewallRequestViewSet(viewsets.ModelViewSet):    #This is referencing the object/class in the serializer file.
+def decide(obj, user, decision, comment):   ##Shared review rules. It returns ok, message, http_status etc.
+    comment = str(comment or '').strip()
+    if obj.status != 'Submitted':
+        return False, 'Only submitted requests can be reviewed.', 400
+    if obj.requester == user.username:
+        return False, 'You cannot review your own request.', 403
+    if not comment:
+        return False, 'A comment is required.', 400
+    obj.status = decision
+    obj.reviewed_by = user
+    obj.review_comment = comment
+    obj.save()
+    return True, 'ok', 200
+
+class FirewallRequestViewSet(viewsets.ModelViewSet):    ##This is referencing the object/class in the serializer file.
     serializer_class = FirewallRequestSerializer
 
     def get_queryset(self):
@@ -32,9 +52,53 @@ class FirewallRequestViewSet(viewsets.ModelViewSet):    #This is referencing the
         return FirewallRequest.objects.filter(requester=user.username)
 
     def get_permissions(self):
+        if self.action in ('approve', 'reject'):
+            return [IsAuthenticated(), IsAdmin()]
         if self.action == 'create':
             return [IsAuthenticated(), NotAuditor()]
         return [IsAuthenticated()]
 
+    def _decide(self, request, decision):
+        obj = self.get_object()
+        ok, message, code = decide(obj, request.user, decision, request.data.get('comment', ''))
+        if not ok:
+            return Response({'detail': message}, status=code)
+        return Response(FirewallRequestSerializer(obj).data)
+
+    def approve(self, request, pk=None):
+        return self._decide(request, 'Approved')
+
+    def reject(self, request, pk=None):
+        return self._decide(request, 'Rejected')
+
     def perform_create(self, serializer):
         serializer.save(requester=self.request.user.username)
+       
+class ReviewQueueView(UserPassesTestMixin, TemplateView):   ##Requests admin queue page.
+    template_name = 'review.html'
+
+    def test_func(self):
+        return self.request.user.is_superuser
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['pending'] = (FirewallRequest.objects
+                              .filter(status='Submitted')
+                              .exclude(requester=self.request.user.username)
+                              .order_by('created_at'))
+        return context
+
+    def post(self, request, *args, **kwargs):
+        pk = request.POST.get('request_id', '')
+        if not pk.isdigit():
+            raise Http404
+        obj = FirewallRequest.objects.filter(pk=int(pk)).first()
+        if obj is None:
+            raise Http404
+        decision = 'Approved' if request.POST.get('decision') == 'approve' else 'Rejected'
+        ok, message, _ = decide(obj, request.user, decision, request.POST.get('comment'))
+        if ok:
+            messages.success(request, f'Request {obj.pk} {decision.lower()}.')
+        else:
+            messages.error(request, message)
+        return redirect('review')

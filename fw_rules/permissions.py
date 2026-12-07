@@ -6,7 +6,10 @@ def is_auditor(user):
     return user.is_authenticated and user.groups.filter(name='Auditor').exists()
 
 
-class NotAuditor(BasePermission):
-    """Auditors are read-only, so they can't create requests."""
+class NotAuditor(BasePermission):   ##Auditors are setup as read-only, so they can't create requests with their auditor accounts.
     def has_permission(self, request, view):
         return not is_auditor(request.user)
+        
+class IsAdmin(BasePermission):
+    def has_permission(self, request, view):
+        return request.user.is_authenticated and request.user.is_superuser

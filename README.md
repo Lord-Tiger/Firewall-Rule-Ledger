@@ -50,6 +50,7 @@ I'll be updating these instructions later once I get this dockerized in the fina
 # AI use:
 - Helped me in changing text format to md format since I wrote the text for the installation stories, mockups etc. on my local machine in a Word document (Word formatting such as bold, bullet points, etc.).
 - I wanted to create a nice landing page, I used AI to help me create a nice template with a login box and overall information. I gave it all the information on what my app does and asked it to help me implement into Django since it was difficult for me to get it to work using Django templates, and how it processed templates. Thought I can just create a home.html page in the app folder and reference it in the other main files.
+- I used the template created for the home.html to create other pages such as the reviews page for admin requests queue.
 
 # Citation(s):
 https://pydevtools.com/handbook/reference/requirements/ (For the requirements.txt use)
