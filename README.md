@@ -48,8 +48,8 @@ Then open http://127.0.0.1:8000/api/requests/ in a browser or Postman.
 I'll be updating these instructions later once I get this dockerized in the final release, doing so might even make the installation process even easier since you can have the Docker installation install Django too. I already have some docker files here but still not yet ready for that stage.
 
 # AI use:
-Helped me in changing text format to md format since I wrote the text for the installation stories, mockups etc. on my local machine in a Word document (Word formatting such as bold, bullet points, etc.).
-I wanted to create a nice landing page, I used AI to help me create a nice template with a login box and overall information. I gave it all the information on what my app does and asked it to help me implement into Django since it was difficult for me to get it to work using Django templates, and how it processed templates. Thought I can just create a home.html page in the app folder and reference it in the other main files.
+- Helped me in changing text format to md format since I wrote the text for the installation stories, mockups etc. on my local machine in a Word document (Word formatting such as bold, bullet points, etc.).
+- I wanted to create a nice landing page, I used AI to help me create a nice template with a login box and overall information. I gave it all the information on what my app does and asked it to help me implement into Django since it was difficult for me to get it to work using Django templates, and how it processed templates. Thought I can just create a home.html page in the app folder and reference it in the other main files.
 
 # Citation(s):
 https://pydevtools.com/handbook/reference/requirements/ (For the requirements.txt use)
