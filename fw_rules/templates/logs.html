@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Audit Log - Firewall Rule Ledger</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; }
+    header { background: #0f172a; color: #fff; padding: 16px 24px; font-weight: 600; }
+    header a { color: #fff; margin-left: 16px; font-weight: 400; }
+    main { max-width: 1000px; margin: 24px auto; padding: 0 24px; }
+    .filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin-bottom: 16px; }
+    .filters label { display: block; font-size: 13px; color: #475569; margin-bottom: 4px; }
+    select { padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 4px; min-width: 150px; }
+    button { padding: 7px 14px; background: #1d4ed8; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+    .clear { font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; font-size: 14px; vertical-align: top; }
+    th { background: #f1f5f9; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .tag { padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+    .submitted { background: #dbeafe; color: #1e40af; }
+    .approved { background: #dcfce7; color: #166534; }
+    .rejected { background: #fee2e2; color: #991b1b; }
+    .blocked_self_review { background: #ffedd5; color: #9a3412; }
+    .count { color: #475569; font-size: 14px; margin: 0 0 8px; }
+    .note { color: #475569; font-size: 13px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <header>Firewall Rule Ledger
+    <a href="/">Home</a>
+    <a href="/api/requests/">Requests</a>
+  </header>
+
+  <main>
+    <h1>Audit log</h1>
+
+    <form method="get" class="filters">
+      <div>
+        <label for="user">User</label>
+        <select name="user" id="user">
+          <option value="">All</option>
+          {% for u in users %}
+            <option value="{{ u }}" {% if u == user_filter %}selected{% endif %}>{{ u }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="action">Action</label>
+        <select name="action" id="action">
+          <option value="">All</option>
+          {% for a in actions %}
+            <option value="{{ a }}" {% if a == action_filter %}selected{% endif %}>{{ a }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit">Apply</button>
+      <a class="clear" href="{% url 'audit' %}">Clear</a>
+    </form>
+
+    <p class="count">{{ entries|length }} entries</p>
+
+    {% if entries %}
+      <table>
+        <tr><th>Time</th><th>User</th><th>Action</th><th>Target</th><th>Details</th></tr>
+        {% for e in entries %}
+        <tr>
+          <td>{{ e.timestamp|date:"M d, Y H:i" }}</td>
+          <td>{{ e.user }}</td>
+          <td><span class="tag {{ e.action }}">{{ e.action }}</span></td>
+          <td>{{ e.target }}</td>
+          <td>{{ e.details }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p>No entries match.</p>
+    {% endif %}
+
+    <p class="note">Read-only. Entries can't be edited or deleted.</p>
+  </main>
+</body>
+</html>

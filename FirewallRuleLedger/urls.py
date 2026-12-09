@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from fw_rules.views import FirewallRequestViewSet, HomeView, ReviewQueueView, AuditLogViewSet     #Pages I added to django such as firewall requests page, homepage etc.
+from fw_rules.views import FirewallRequestViewSet, HomeView, ReviewQueueView, AuditLogViewSet, AuditLogPageView     #Pages I added to django such as firewall requests page, homepage etc.
 
 request_list = FirewallRequestViewSet.as_view({'get': 'list', 'post': 'create'})
 request_detail = FirewallRequestViewSet.as_view({'get': 'retrieve', 'put': 'update', 'delete': 'destroy'})
@@ -35,4 +35,5 @@ urlpatterns = [
     path('api/requests/<int:pk>/reject/', request_reject, name='request-reject'),
     path('review/', ReviewQueueView.as_view(), name='review'),
     path('api/audit/', audit_list, name='audit-list'),
+    path('audit/', AuditLogPageView.as_view(), name='audit'),
 ]

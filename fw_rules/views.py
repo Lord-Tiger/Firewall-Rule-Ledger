@@ -112,6 +112,31 @@ class ReviewQueueView(UserPassesTestMixin, TemplateView):   ##Requests admin que
         else:
             messages.error(request, message)
         return redirect('review')
+
+class AuditLogPageView(UserPassesTestMixin, TemplateView):
+    template_name = 'logs.html'
+
+    def test_func(self):
+        u = self.request.user
+        return u.is_authenticated and (u.is_superuser or is_auditor(u))
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user_filter = self.request.GET.get('user', '').strip()
+        action_filter = self.request.GET.get('action', '').strip()
+
+        entries = AuditLogEntry.objects.all().order_by('-timestamp')
+        if user_filter:
+            entries = entries.filter(user=user_filter)
+        if action_filter:
+            entries = entries.filter(action=action_filter)
+
+        context['entries'] = entries
+        context['users'] = AuditLogEntry.objects.order_by().values_list('user', flat=True).distinct()
+        context['actions'] = AuditLogEntry.objects.order_by().values_list('action', flat=True).distinct()
+        context['user_filter'] = user_filter
+        context['action_filter'] = action_filter
+        return context
         
 class AuditLogViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = AuditLogEntrySerializer
