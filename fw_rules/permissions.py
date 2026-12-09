@@ -13,3 +13,8 @@ class NotAuditor(BasePermission):   ##Auditors are setup as read-only, so they c
 class IsAdmin(BasePermission):
     def has_permission(self, request, view):
         return request.user.is_authenticated and request.user.is_superuser
+        
+class IsAdminOrAuditor(BasePermission):     ##Added this so only admins and auditor roles can access the logs
+    def has_permission(self, request, view):
+        user = request.user
+        return user.is_authenticated and (user.is_superuser or is_auditor(user))

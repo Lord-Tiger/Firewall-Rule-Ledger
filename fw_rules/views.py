@@ -2,9 +2,9 @@
 from django.shortcuts import render
 from rest_framework import viewsets
 from .models import FirewallRequest, AuditLogEntry
-from .serializers import FirewallRequestSerializer
+from .serializers import FirewallRequestSerializer, AuditLogEntrySerializer
 from rest_framework.permissions import IsAuthenticated
-from .permissions import NotAuditor, is_auditor, IsAdmin
+from .permissions import NotAuditor, is_auditor, IsAdmin, IsAdminOrAuditor
 from django.contrib.auth.views import LoginView
 from rest_framework.response import Response
 from django.contrib import messages
@@ -30,7 +30,7 @@ class HomeView(LoginView):      #This is for the home page I created
         return context
 
 def log_action(user, action, target, details=''):
-    AuditLogEntry.objects.create(actor=user.username, action=action, target=target, details=details)
+    AuditLogEntry.objects.create(user=user.username, action=action, target=target, details=details)
     
 def decide(obj, user, decision, comment):   ##Shared review rules. It returns ok, message, http_status etc.
     comment = str(comment or '').strip()
@@ -81,7 +81,7 @@ class FirewallRequestViewSet(viewsets.ModelViewSet):    ##This is referencing th
         return self._decide(request, 'Rejected')
 
     def perform_create(self, serializer):
-        serializer.save(requester=self.request.user.username)
+        obj = serializer.save(requester=self.request.user.username)
         log_action(self.request.user, 'submitted', f'request {obj.pk}', obj.title)
        
 class ReviewQueueView(UserPassesTestMixin, TemplateView):   ##Requests admin queue page.
@@ -112,3 +112,17 @@ class ReviewQueueView(UserPassesTestMixin, TemplateView):   ##Requests admin que
         else:
             messages.error(request, message)
         return redirect('review')
+        
+class AuditLogViewSet(viewsets.ReadOnlyModelViewSet):
+    serializer_class = AuditLogEntrySerializer
+    permission_classes = [IsAdminOrAuditor]
+
+    def get_queryset(self):
+        queryset = AuditLogEntry.objects.all().order_by('-timestamp')
+        user = self.request.query_params.get('user')
+        action = self.request.query_params.get('action')
+        if user:
+            queryset = queryset.filter(user=user)
+        if action:
+            queryset = queryset.filter(action=action)
+        return queryset

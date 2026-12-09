@@ -59,6 +59,9 @@
 			<a class="btn" href="/review/">Review queue</a>
             <a class="btn btn-secondary" href="/admin/">Manage users</a>
           {% endif %}
+          {% if role == 'Admin' or role == 'Auditor' %}
+            <a class="btn btn-secondary" href="/api/audit/">Audit log</a>
+          {% endif %}
           <form method="post" action="{% url 'rest_framework:logout' %}">
             {% csrf_token %}
             <button type="submit" class="btn-secondary" style="background:#fff;color:#1d4ed8;border:1px solid #1d4ed8;">Log out</button>
