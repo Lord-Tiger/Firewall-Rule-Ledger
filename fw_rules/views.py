@@ -1,6 +1,7 @@
+#Importing classes and stuff from other files and libraries:
 from django.shortcuts import render
 from rest_framework import viewsets
-from .models import FirewallRequest
+from .models import FirewallRequest, AuditLogEntry
 from .serializers import FirewallRequestSerializer
 from rest_framework.permissions import IsAuthenticated
 from .permissions import NotAuditor, is_auditor, IsAdmin
@@ -28,18 +29,26 @@ class HomeView(LoginView):      #This is for the home page I created
             context['role'] = 'Requester'
         return context
 
+def log_action(user, action, target, details=''):
+    AuditLogEntry.objects.create(actor=user.username, action=action, target=target, details=details)
+    
 def decide(obj, user, decision, comment):   ##Shared review rules. It returns ok, message, http_status etc.
     comment = str(comment or '').strip()
+    target = f'request {obj.pk}'
+
     if obj.status != 'Submitted':
         return False, 'Only submitted requests can be reviewed.', 400
     if obj.requester == user.username:
+        log_action(user, 'blocked_self_review', target)
         return False, 'You cannot review your own request.', 403
     if not comment:
         return False, 'A comment is required.', 400
+
     obj.status = decision
     obj.reviewed_by = user
     obj.review_comment = comment
     obj.save()
+    log_action(user, decision.lower(), target, comment)
     return True, 'ok', 200
 
 class FirewallRequestViewSet(viewsets.ModelViewSet):    ##This is referencing the object/class in the serializer file.
@@ -73,6 +82,7 @@ class FirewallRequestViewSet(viewsets.ModelViewSet):    ##This is referencing th
 
     def perform_create(self, serializer):
         serializer.save(requester=self.request.user.username)
+        log_action(self.request.user, 'submitted', f'request {obj.pk}', obj.title)
        
 class ReviewQueueView(UserPassesTestMixin, TemplateView):   ##Requests admin queue page.
     template_name = 'review.html'

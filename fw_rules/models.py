@@ -3,7 +3,7 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 from django.conf import settings
 
 # Create your models here.
-class FirewallRequest(models.Model):
+class FirewallRequest(models.Model):    #Requests list
     STATUS_CHOICES = [
         ('Submitted', 'Submitted'),
         ('Under Review', 'Under Review'),
@@ -33,3 +33,13 @@ class FirewallRequest(models.Model):
 
     def __str__(self):
         return self.title
+        
+class AuditLogEntry(models.Model):      #For the logging function
+    user = models.CharField(max_length=150)
+    action = models.CharField(max_length=50)
+    target = models.CharField(max_length=100)
+    details = models.TextField(blank=True)
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.timestamp} {self.user} {self.action} {self.target}"
