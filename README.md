@@ -61,12 +61,6 @@ docker compose up --build
 ```
 3. Open http://localhost:8000/ in your browser.
 
-4. In a second terminal window, create an admin account with this command:
-```bash
-docker compose exec app python manage.py createsuperuser
-```
-5. Sign in at http://localhost:8000/admin/ and create the "Auditor" and also "Requester" group (spelled exactly like that) and create any number of test users as requesters. Add the auditor user to the "Auditor" group and the others to "Requester".
-
 # Note(s): 
 - For the Docker option, If the 'docker compose' command isn't recognized, make sure the Docker Desktop app is running first.
 - The password for all the existing test accounts including auditor and admin is: q9slprkpd13tGMoWMOfJ$
