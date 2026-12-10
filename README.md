@@ -20,7 +20,7 @@ This application is based on Django, and I have used the dogapi lab as a guide f
 - [Git / Github for Desktop](https://github.com/apps/desktop)
 - [Python 3](https://www.python.org/downloads/)
 
-# Installation:
+# Installation & Getting Started - Option 1 (Django only):
 
 1. Clone the repository:
 
@@ -37,15 +37,38 @@ pip install -r requirements.txt
 ```bash
 python manage.py migrate
 ```
-
-# Getting Started
+4. Start the server:
 ```bash
 python manage.py runserver
 ```
-Then open http://127.0.0.1:8000/api/requests/ in a browser or Postman.
+5. Open http://127.0.0.1:8000/api/requests/ in a browser or Postman.
+
+# Installation & Getting Started - Option 2 (Docker):
+
+As a prerequisite for this option, you need to install docker first: https://www.docker.com/products/docker-desktop/
+
+1. Clone the repository:
+
+Once the GitHub Desktop app has been installed, launch it then go to:
+File >> Clone repository... >> URL >> https://github.com/Lord-Tiger/Firewall-Rule-Ledger.git (As the URL) >> Choose a Local path on your machine >> Clone
+
+```bash
+cd <The path where you cloned the repo to>
+```
+2. Build and start the app:
+```bash
+docker compose up --build
+```
+3. Open http://localhost:8000/ in your browser.
+
+4. In a second terminal window, create an admin account with this command:
+```bash
+docker compose exec app python manage.py createsuperuser
+```
+5. Sign in at http://localhost:8000/admin/ and create the "Auditor" and also "Requester" group (spelled exactly like that) and create any number of test users as requesters. Add the auditor user to the "Auditor" group and the others to "Requester".
 
 # Note(s): 
-I'll be updating these instructions later once I get this dockerized in the final release, doing so might even make the installation process even easier since you can have the Docker installation install Django too. I already have some docker files here but still not yet ready for that stage.
+For the Docker option, If the 'docker compose' command isn't recognized, make sure the Docker Desktop app is running first.
 
 # AI use:
 - Helped me in changing text format to md format since I wrote the text for the installation stories, mockups etc. on my local machine in a Word document (Word formatting such as bold, bullet points, etc.).
