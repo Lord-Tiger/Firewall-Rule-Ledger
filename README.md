@@ -68,7 +68,8 @@ docker compose exec app python manage.py createsuperuser
 5. Sign in at http://localhost:8000/admin/ and create the "Auditor" and also "Requester" group (spelled exactly like that) and create any number of test users as requesters. Add the auditor user to the "Auditor" group and the others to "Requester".
 
 # Note(s): 
-For the Docker option, If the 'docker compose' command isn't recognized, make sure the Docker Desktop app is running first.
+- For the Docker option, If the 'docker compose' command isn't recognized, make sure the Docker Desktop app is running first.
+- The password for all the existing test accounts including auditor and admin is: q9slprkpd13tGMoWMOfJ$
 
 # AI use:
 - Helped me in changing text format to md format since I wrote the text for the installation stories, mockups etc. on my local machine in a Word document (Word formatting such as bold, bullet points, etc.).
