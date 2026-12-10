@@ -63,8 +63,7 @@ docker compose up --build
 
 # Note(s): 
 - For the Docker option, If the 'docker compose' command isn't recognized, make sure the Docker Desktop app is running first.
-- The password for all the existing test accounts including auditor and admin is: q9slprkpd13tGMoWMOfJ$
-- The accounts and their roles are as follows: MrRequester (Requester) / MrRequester2 (Requester) / Admin (Super User & Reviewer) / Admin2 (Super User & Reviewer) / MrAuditor (Auditor)
+
 
 # AI use:
 - Helped me in changing text format to md format since I wrote the text for the installation stories, mockups etc. on my local machine in a Word document (Word formatting such as bold, bullet points, etc.).
